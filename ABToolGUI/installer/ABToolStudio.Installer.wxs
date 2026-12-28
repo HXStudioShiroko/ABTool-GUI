@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="ABTool Studio"
+           Language="1033"
+           Version="2.0.0"
+           Manufacturer="ABTool"
+           UpgradeCode="FF50DDF6-1D11-4AE5-B825-17A73C6BC4C5">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64"
+             Description="ABTool Studio 2.0 GUI workspace for Unreal Engine assets"
+             Comments="Standard UE GUI backend with ABI/ABM legacy compatibility." />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of ABTool Studio is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="ARPCOMMENTS" Value="GUI workspace for Unreal Engine resources; standard UE backend plus ABI/ABM legacy mode." />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="ABTool Studio" />
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="ABTool Studio">
+          <Component Id="StartMenuShortcut" Guid="{55DF7157-5786-48F0-B7BB-3AA4EB0B9008}">
+            <Shortcut Id="StartMenuShortcut" Name="ABTool Studio" Description="Launch ABTool Studio GUI" Target="[INSTALLFOLDER]ABToolGUI.exe" WorkingDirectory="INSTALLFOLDER" />
+            <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+            <RegistryValue Root="HKCU" Key="Software\ABTool\ABToolStudio" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="DesktopFolder">
+        <Component Id="DesktopShortcut" Guid="{66210105-7FE7-432A-A5B3-E43393002FFB}">
+          <Shortcut Id="DesktopShortcut" Name="ABTool Studio" Description="Launch ABTool Studio GUI" Target="[INSTALLFOLDER]ABToolGUI.exe" WorkingDirectory="INSTALLFOLDER" />
+          <RegistryValue Root="HKCU" Key="Software\ABTool\ABToolStudio" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </Directory>
+
+    <Feature Id="ProductFeature" Title="ABTool Studio" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <UIRef Id="WixUI_InstallDir" />
+  </Product>
+</Wix>

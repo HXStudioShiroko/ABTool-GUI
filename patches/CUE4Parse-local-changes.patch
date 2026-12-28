@@ -1,0 +1,44 @@
+diff --git a/CUE4Parse/GameTypes/ABI/Encryption/SM4/ABIDecryption.cs b/CUE4Parse/GameTypes/ABI/Encryption/SM4/ABIDecryption.cs
+index 9cd3c88..8c12dfa 100644
+--- a/CUE4Parse/GameTypes/ABI/Encryption/SM4/ABIDecryption.cs
++++ b/CUE4Parse/GameTypes/ABI/Encryption/SM4/ABIDecryption.cs
+@@ -1,4 +1,4 @@
+-using System.Numerics;
++﻿using System.Numerics;
+ using CUE4Parse.GameTypes.ABI.UE4.Lua;
+ using CUE4Parse.UE4.Exceptions;
+ using CUE4Parse.UE4.Objects.Core.Misc;
+@@ -148,6 +148,7 @@ public static void DecryptAbiMobilePakInfo(byte[] data, uint tag)
+         {
+             0x87 => _pakInfoMobileKey87,
+             0x88 => _pakInfoMobileKey88,
++            0x89 => _pakInfoMobileKey88,
+             _ => throw new ParserException($"Unknown Arena Breakout Mobile pak tag: 0x{tag:X}. Encryption is not supported.")
+         };
+ 
+@@ -169,3 +170,4 @@ public static FSHAHash DecodeIndexHash(Span<byte> hash)
+         return new FSHAHash(hash);
+     }
+ }
++
+diff --git a/CUE4Parse/UE4/Assets/Exports/Animation/UAnimSequence.cs b/CUE4Parse/UE4/Assets/Exports/Animation/UAnimSequence.cs
+index 18dd771..9f0ac24 100644
+--- a/CUE4Parse/UE4/Assets/Exports/Animation/UAnimSequence.cs
++++ b/CUE4Parse/UE4/Assets/Exports/Animation/UAnimSequence.cs
+@@ -335,6 +335,16 @@ private void SerializeCompressedData3(FAssetArchive Ar)
+                 CompressedDataStructure.Bind(serializedByteStream);
+                 NumFrames = CompressedDataStructure.CompressedNumberOfFrames;
+             }
++            else if (serializedByteStream.Length > 0 && BoneCodecDDCHandle is not null &&
++                     BoneCodecDDCHandle.Contains("ACL", StringComparison.OrdinalIgnoreCase))
++            {
++                // Arena Breakout ships ACL-compressed animations but the ACLAnimBoneCompressionSettings
++                // plugin asset is not present in the paks, so the codec cannot be resolved normally.
++                CompressedDataStructure = new UAnimBoneCompressionCodec_ACL().AllocateAnimData();
++                CompressedDataStructure.SerializeCompressedData(Ar);
++                CompressedDataStructure.Bind(serializedByteStream);
++                NumFrames = CompressedDataStructure.CompressedNumberOfFrames;
++            }
+             else if (serializedByteStream.Length > 0)
+             {
+                 Log.Warning("Unknown bone compression codec {0}", BoneCodecDDCHandle);
